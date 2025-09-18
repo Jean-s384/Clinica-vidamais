@@ -1,0 +1,196 @@
+class ClinicaVidaMais:
+    def __init__(self):
+        self.pacientes = []
+        self.agendamentos = {}
+    
+    def cadastrar_paciente(self):
+        """Cadastra um novo paciente"""
+        try:
+            print("\n=== CADASTRO DE PACIENTE ===")
+            nome = input("Nome do paciente: ").strip()
+            if not nome:
+                print("Nome não pode estar vazio!")
+                return
+            
+            idade = int(input("Idade: "))
+            if idade <= 0 or idade > 150:
+                print("Idade deve ser entre 1 e 150 anos!")
+                return
+            
+            telefone = input("Telefone: ").strip()
+            
+            paciente = {
+                'nome': nome,
+                'idade': idade,
+                'telefone': telefone
+            }
+            
+            self.pacientes.append(paciente)
+            print("Paciente cadastrado com sucesso!")
+            
+        except ValueError:
+            print("Erro: Idade deve ser um número inteiro!")
+        except Exception as e:
+            print(f"Erro inesperado: {e}")
+    
+    def ver_estatisticas(self):
+        """Exibe estatísticas dos pacientes"""
+        if not self.pacientes:
+            print("Nenhum paciente cadastrado ainda!")
+            return
+        
+        total = len(self.pacientes)
+        soma_idades = sum(p['idade'] for p in self.pacientes)
+        idade_media = soma_idades / total
+        
+        mais_novo = min(self.pacientes, key=lambda x: x['idade'])
+        mais_velho = max(self.pacientes, key=lambda x: x['idade'])
+        
+        print(f"\n=== ESTATÍSTICAS ===")
+        print(f"Total de pacientes: {total}")
+        print(f"Idade média: {idade_media:.1f} anos")
+        print(f"Paciente mais novo: {mais_novo['nome']} ({mais_novo['idade']} anos)")
+        print(f"Paciente mais velho: {mais_velho['nome']} ({mais_velho['idade']} anos)")
+    
+    def buscar_paciente(self):
+        """Busca paciente pelo nome"""
+        if not self.pacientes:
+            print("Nenhum paciente cadastrado ainda!")
+            return
+        
+        nome_busca = input("\nDigite o nome para buscar: ").strip().lower()
+        encontrados = []
+        
+        for paciente in self.pacientes:
+            if nome_busca in paciente['nome'].lower():
+                encontrados.append(paciente)
+        
+        if encontrados:
+            print(f"\n=== PACIENTES ENCONTRADOS ({len(encontrados)}) ===")
+            for i, paciente in enumerate(encontrados, 1):
+                print(f"{i}. {paciente['nome']} - {paciente['idade']} anos - Tel: {paciente['telefone']}")
+        else:
+            print("Nenhum paciente encontrado com esse nome!")
+    
+    def listar_pacientes(self):
+        """Lista todos os pacientes cadastrados"""
+        if not self.pacientes:
+            print("Nenhum paciente cadastrado ainda!")
+            return
+        
+        print(f"\n=== LISTA DE PACIENTES ({len(self.pacientes)}) ===")
+        for i, paciente in enumerate(self.pacientes, 1):
+            print(f"{i}. {paciente['nome']} - {paciente['idade']} anos - Tel: {paciente['telefone']}")
+    
+    def verificar_atendimento(self):
+        """Sistema de controle de acesso automático"""
+        print("\n=== CONTROLE DE ACESSO ===")
+        
+        try:
+            # Verificar se há pacientes cadastrados
+            if not self.pacientes:
+                print("Nenhum paciente cadastrado para verificar atendimento!")
+                return
+            
+            # Buscar paciente
+            nome_paciente = input("Nome do paciente para verificação: ").strip().lower()
+            paciente_encontrado = None
+            
+            for paciente in self.pacientes:
+                if nome_paciente in paciente['nome'].lower():
+                    paciente_encontrado = paciente
+                    break
+            
+            if not paciente_encontrado:
+                print("Paciente não encontrado!")
+                return
+            
+            # Coletar informações do sistema
+            print(f"\nVerificando atendimento para: {paciente_encontrado['nome']}")
+            
+            A = input("Paciente tem agendamento marcado? (s/n): ").strip().lower() == 's'
+            B = input("Documentos estão em dia? (RG/CPF válidos) (s/n): ").strip().lower() == 's'
+            C = input("Há médico disponível no horário? (s/n): ").strip().lower() == 's'
+            D = input("Paciente está em dia com pagamentos? (s/n): ").strip().lower() == 's'
+            
+            tipo_atendimento = input("Tipo de atendimento (1-Normal / 2-Emergência): ").strip()
+            
+            if tipo_atendimento == '1':
+                # CONSULTA NORMAL: (A E B E C) OU (B E C E D)
+                pode_atender = (A and B and C) or (B and C and D)
+                motivo = "Consulta Normal - "
+                if pode_atender:
+                    motivo += "Atendimento liberado!"
+                else:
+                    motivo += "Não atende aos requisitos para consulta normal"
+                    
+            elif tipo_atendimento == '2':
+                # EMERGÊNCIA: (C) E (B OU D)
+                pode_atender = C and (B or D)
+                motivo = "Emergência - "
+                if pode_atender:
+                    motivo += "Atendimento de emergência liberado!"
+                else:
+                    motivo += "Não atende aos requisitos para emergência"
+            else:
+                print("Tipo de atendimento inválido!")
+                return
+            
+            print(f"\n=== RESULTADO DA VERIFICAÇÃO ===")
+            print(f"Paciente: {paciente_encontrado['nome']}")
+            print(f"Agendamento: {'Sim' if A else 'Não'}")
+            print(f"Documentos OK: {'Sim' if B else 'Não'}")
+            print(f"Médico disponível: {'Sim' if C else 'Não'}")
+            print(f"Pagamentos em dia: {'Sim' if D else 'Não'}")
+            print(f"Pode ser atendido: {'SIM' if pode_atender else 'NÃO'}")
+            print(f"Motivo: {motivo}")
+            
+        except Exception as e:
+            print(f"Erro na verificação: {e}")
+    
+    def exibir_menu(self):
+        """Exibe o menu principal"""
+        print("\n" + "="*40)
+        print("      SISTEMA CLÍNICA VIDA+")
+        print("="*40)
+        print("1. Cadastrar paciente")
+        print("2. Ver estatísticas")
+        print("3. Buscar paciente")
+        print("4. Listar todos os pacientes")
+        print("5. Verificar atendimento (Controle de Acesso)")
+        print("6. Sair")
+    
+    def executar(self):
+        """Loop principal do sistema"""
+        while True:
+            self.exibir_menu()
+            
+            try:
+                opcao = input("\nEscolha uma opção: ").strip()
+                
+                if opcao == '1':
+                    self.cadastrar_paciente()
+                elif opcao == '2':
+                    self.ver_estatisticas()
+                elif opcao == '3':
+                    self.buscar_paciente()
+                elif opcao == '4':
+                    self.listar_pacientes()
+                elif opcao == '5':
+                    self.verificar_atendimento()
+                elif opcao == '6':
+                    print("Obrigado por usar o sistema da Clínica Vida+!")
+                    break
+                else:
+                    print("Opção inválida! Escolha entre 1 e 6.")
+            
+            except KeyboardInterrupt:
+                print("\n\nPrograma interrompido pelo usuário.")
+                break
+            except Exception as e:
+                print(f"Erro inesperado: {e}")
+
+# Executar o sistema
+if __name__ == "__main__":
+    clinica = ClinicaVidaMais()
+    clinica.executar()
